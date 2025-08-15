@@ -1,0 +1,40 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v2
+      with:
+        version: 8
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: 20
+        cache: 'pnpm'
+
+    - name: Install dependencies
+      run: pnpm install
+
+    - name: Validate features manifests
+      run: pnpm run validate:features
+
+    - name: Prisma Migrate (for CI database setup)
+      run: pnpm prisma migrate dev --name ci_migrate
+
+    - name: Run tests
+      run: pnpm test
+
+    # Add steps for plugin contract tests against openapi.json if applicable
+    # - name: Run plugin contract tests
+    #   run: pnpm run test:contracts
+
+

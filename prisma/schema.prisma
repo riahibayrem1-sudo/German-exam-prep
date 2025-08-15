@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum ExamType {
+  GOETHE
+  TELC
+  OSD
+}
+
+enum ExamLevel {
+  A1
+  A2
+  B1
+  B2
+  C1
+  C2
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  name          String?
+  examType      ExamType?
+  examLevel     ExamLevel?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  userPrefs     UserPref?
+  featureInstalls FeatureInstall[]
+  attempts      Attempt[]
+}
+
+model UserPref {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  theme     String   @default("light")
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model FeatureInstall {
+  id            String   @id @default(cuid())
+  userId        String
+  featureName   String
+  version       String
+  installedAt   DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id])
+  featureConfig Json?
+}
+
+model Attempt {
+  id        String   @id @default(cuid())
+  userId    String
+  taskId    String
+  featureId String
+  score     Float?
+  raw       Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id])
+  task      Task     @relation(fields: [taskId], references: [id])
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  examType    ExamType?
+  examLevel   ExamLevel?
+  category    String?
+  attempts    Attempt[]
+  mediaAssets MediaAsset[]
+  downloads   Download[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model MediaAsset {
+  id        String   @id @default(cuid())
+  taskId    String
+  type      String // e.g., "audio", "image"
+  url       String
+  metadata  Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  task      Task     @relation(fields: [taskId], references: [id])
+}
+
+model Download {
+  id        String   @id @default(cuid())
+  taskId    String
+  userId    String
+  url       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  task      Task     @relation(fields: [taskId], references: [id])
+}
+
+
