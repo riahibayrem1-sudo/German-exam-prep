@@ -2,6 +2,7 @@ import { FeatureManifest, FeatureManifestSchema } from "./feature-manifest";
 import path from "path";
 import fs from "fs";
 import semver from "semver";
+import { z } from "zod"; // Added this line
 
 export interface RegisteredFeature extends FeatureManifest {
   isValid: boolean;
@@ -53,7 +54,7 @@ export async function loadAndValidateFeatures(hostVersion: string): Promise<Regi
       });
 
     } catch (error) {
-      console.error(`Error loading or validating manifest for feature '${featureName}':`);
+      console.error(`Error loading or validating manifest for feature \'${featureName}\':`);
       if (error instanceof z.ZodError) {
         registeredFeatures.push({
           name: featureName,

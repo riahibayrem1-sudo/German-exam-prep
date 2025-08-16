@@ -1,0 +1,329 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Personalized Learning Path API",
+    "version": "1.0.0",
+    "description": "API endpoints for the Personalized Learning Path plugin."
+  },
+  "servers": [
+    {
+      "url": "/api/personalized-learning-path"
+    }
+  ],
+  "paths": {
+    "/progress/attempt": {
+      "post": {
+        "summary": "Ingest a new attempt record",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttemptInput"
+              },
+              "example": {
+                "userId": "user123",
+                "module": "sentence-generator",
+                "activityId": "sentence-456",
+                "activityType": "grammar-drill",
+                "score": 85,
+                "tags": "grammar, word-order",
+                "raw": {
+                  "originalInput": "Ich habe den Ball.",
+                  "correctedInput": "Ich habe den Ball."
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Attempt successfully ingested",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attempt"
+                },
+                "example": {
+                  "id": "uuid-attempt-1",
+                  "userId": "user123",
+                  "module": "sentence-generator",
+                  "activityId": "sentence-456",
+                  "activityType": "grammar-drill",
+                  "score": 85,
+                  "tags": "grammar, word-order",
+                  "raw": {
+                    "originalInput": "Ich habe den Ball.",
+                    "correctedInput": "Ich habe den Ball."
+                  },
+                  "createdAt": "2025-08-15T10:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation Error"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/recommendations/next": {
+      "get": {
+        "summary": "Get the next personalized recommendation for a user",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ID of the user to get recommendations for"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response with a recommendation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recommendation"
+                },
+                "example": {
+                  "id": "uuid-rec-1",
+                  "userId": "user123",
+                  "reason": "Let's focus on your intonation skills.",
+                  "items": [
+                    {
+                      "module": "shadowing",
+                      "activityId": "shadowing-clip-1",
+                      "title": "Practice Intonation with Clip 1",
+                      "url": "/shadowing/clip-1",
+                      "estMinutes": 10,
+                      "tags": ["speaking", "intonation"]
+                    }
+                  ],
+                  "expiresAt": "2025-08-16T10:00:00Z",
+                  "consumed": false,
+                  "createdAt": "2025-08-15T10:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "User ID is required"
+          },
+          "404": {
+            "description": "No unconsumed recommendations found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/recommendations/consume": {
+      "post": {
+        "summary": "Mark a recommendation as consumed",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsumeRecommendationInput"
+              },
+              "example": {
+                "recommendationId": "uuid-rec-1",
+                "userId": "user123"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recommendation marked as consumed."
+          },
+          "400": {
+            "description": "Validation Error"
+          },
+          "404": {
+            "description": "Recommendation not found or not authorized."
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AttemptInput": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "module": {
+            "type": "string"
+          },
+          "activityId": {
+            "type": "string"
+          },
+          "activityType": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "tags": {
+            "type": "string",
+            "description": "Comma-separated string of tags"
+          },
+          "raw": {
+            "type": "object",
+            "description": "Module-specific raw data"
+          }
+        },
+        "required": [
+          "userId",
+          "module",
+          "activityId",
+          "activityType",
+          "score",
+          "tags",
+          "raw"
+        ]
+      },
+      "Attempt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "module": {
+            "type": "string"
+          },
+          "activityId": {
+            "type": "string"
+          },
+          "activityType": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer"
+          },
+          "tags": {
+            "type": "string"
+          },
+          "raw": {
+            "type": "object"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "RecommendationItem": {
+        "type": "object",
+        "properties": {
+          "module": {
+            "type": "string"
+          },
+          "activityId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "estMinutes": {
+            "type": "integer"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "module",
+          "activityId",
+          "title",
+          "url",
+          "estMinutes",
+          "tags"
+        ]
+      },
+      "Recommendation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecommendationItem"
+            }
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "consumed": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "reason",
+          "items",
+          "consumed",
+          "createdAt"
+        ]
+      },
+      "ConsumeRecommendationInput": {
+        "type": "object",
+        "properties": {
+          "recommendationId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "recommendationId",
+          "userId"
+        ]
+      }
+    }
+  }
+}
+
+

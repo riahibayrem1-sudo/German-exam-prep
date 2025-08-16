@@ -86,3 +86,16 @@ main()
   });
 
 
+
+
+// Integrate Personalized Learning Path plugin seed
+import { main as seedPersonalizedLearningPath } from "../features/personalized-learning-path/scripts/seed";
+
+// Modify the main function to call the plugin's seed
+const originalMain = main;
+main = async () => {
+  await originalMain();
+  await seedPersonalizedLearningPath();
+};
+
+

@@ -103,3 +103,51 @@ model Download {
 }
 
 
+
+
+// --- Start Plugin Models ---
+
+model PersonalizedLearningPath_Attempt {
+  id           String   @id @default(uuid())
+  userId       String
+  module       String
+  activityId   String
+  activityType String
+  score        Int
+  raw          Json
+  tags         String
+  createdAt    DateTime @default(now())
+
+  @@map("PersonalizedLearningPathAttempt")
+  @@index([userId, createdAt])
+  @@index([module, activityType])
+}
+
+model PersonalizedLearningPath_UserProgress {
+  id            String   @id @default(uuid())
+  userId        String
+  day           DateTime
+  activityCount Int
+  avgScore      Float
+  topWeaknesses Json
+  skills        Json
+
+  @@map("UserProgress")
+  @@unique([userId, day])
+  @@index([userId, day])
+}
+
+model PersonalizedLearningPath_Recommendation {
+  id        String   @id @default(uuid())
+  userId    String
+  reason    String
+  items     Json
+  expiresAt DateTime?
+  consumed  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@map("Recommendation")
+  @@index([userId, createdAt])
+}
+
+// --- End Plugin Models ---

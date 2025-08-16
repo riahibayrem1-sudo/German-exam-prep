@@ -67,7 +67,7 @@ describe("Feature Registry", () => {
     expect(features[0].isValid).toBe(false);
     expect(features[0].validationErrors).toBeDefined();
     expect(features[0].validationErrors).toContain("hostVersionRange: Required");
-    expect(features[0].validationErrors).toContain("routes: Array must contain at least 1 element(s)");
+    expect(features[0].validationErrors).toContain("routes: At least one route must be defined.");
   });
 
   it("should identify an incompatible feature based on host version", async () => {

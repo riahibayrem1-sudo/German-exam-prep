@@ -15,6 +15,10 @@ async function mergePrismaModels() {
   let hostSchemaContent = fs.readFileSync(HOST_SCHEMA_PATH, 'utf-8');
   let modelsToAppend: string[] = [];
 
+  // Remove previously appended plugin models to avoid duplicates and ensure clean merge
+  // This regex is more robust to handle various content between the markers
+  hostSchemaContent = hostSchemaContent.replace(/\n\n\/\/ --- Start Plugin Models ---\n[\s\S]*?\n\/\/ --- End Plugin Models ---\n/, '');
+
   if (!fs.existsSync(FEATURES_DIR)) {
     console.log(`No features directory found at ${FEATURES_DIR}. Nothing to merge.`);
     return;
@@ -31,12 +35,25 @@ async function mergePrismaModels() {
       console.log(`Found schema.prisma.block for feature: ${featureName}`);
       const pluginBlockContent = fs.readFileSync(pluginSchemaBlockPath, 'utf-8').trim();
 
-      // Simple check to avoid appending the same block multiple times if script is re-run
-      // A more robust solution would parse the AST or use Prisma's introspection
-      if (pluginBlockContent && !hostSchemaContent.includes(pluginBlockContent)) {
-        modelsToAppend.push(pluginBlockContent);
-      } else if (pluginBlockContent) {
-        console.log(`  Skipping merge for ${featureName}: content already exists in host schema.`);
+      // Extract only model definitions from the plugin block
+      // This regex specifically looks for 'model' blocks
+      const modelRegex = /(model\s+\w+\s*\{[^}]*\})/g;
+      let match;
+      let extractedModels: string[] = [];
+      while ((match = modelRegex.exec(pluginBlockContent)) !== null) {
+        extractedModels.push(match[1]);
+      }
+
+      if (extractedModels.length > 0) {
+        const modelsBlock = extractedModels.join('\n\n');
+        // Check if the exact block of models already exists in the host schema
+        if (!hostSchemaContent.includes(modelsBlock)) {
+          modelsToAppend.push(modelsBlock);
+        } else {
+          console.log(`  Skipping merge for ${featureName}: models already exist in host schema.`);
+        }
+      } else {
+        console.log(`  No models found in schema.prisma.block for ${featureName}.`);
       }
     }
   }
